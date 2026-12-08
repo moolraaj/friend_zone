@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: rgb(128 128 128 / 23%);
+    }
+
+    body {
+        font-family: 'Montserrat', sans-serif;
+        color: #222222;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Rubik', sans-serif;
+        color: #0ea5e9;
+    }
+
+    p,
+    li,
+    button,
+    ul,
+    label,
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        font-size: 16px;
+    }
+
+    p {
+        font-family: 'Montserrat', sans-serif;
+        color: #222222;
+    }
+}
+
+@layer components {
+    .main-container {
+        max-width: 1500px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}
