@@ -1,59 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Friend Zone
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Friend Zone Preview](image.png)
 
-## About Laravel
+## Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Friend Zone** is a full-stack social networking web application built with **Laravel 12**, **Inertia.js**, **React 18**, and **Tailwind CSS**. It provides a social feed, friend connections, real-time messaging and presence updates, saved posts, and an admin moderation panel.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Authentication & Profiles:** Registration, login, email verification, password reset, and profile/password management (Laravel Breeze & Sanctum).
+- **Social Feed & Posts:** Create, edit, and delete posts with rich text captions and media uploads; like, dislike, comment, share, and save posts.
+- **Friends & Connections:** Send, accept, and decline friend requests and manage your friends list.
+- **Real-Time Chat & Presence:** Direct messaging between friends with unread counts, message/conversation deletion, and live online presence powered by **Laravel Reverb**, **Laravel Echo**, and **Pusher JS**.
+- **Admin Panel:** Role-based access control (`spatie/laravel-permission`) with activity logs, user management (including ban/unban), and content/settings views.
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Backend:** PHP 8.2+, Laravel 12, Inertia Laravel, Laravel Reverb, Laravel Sanctum, Spatie Laravel Permission
+- **Frontend:** React 18, Inertia.js, Tailwind CSS, Headless UI, Vite, Laravel Echo
+- **Database:** SQLite (default in `.env.example`) or any Laravel-supported database
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Getting Started
 
-## Laravel Sponsors
+1. **Install dependencies and initialize the app:**
+   ```bash
+   composer run setup
+   ```
+   *(This installs Composer & npm packages, creates `.env` if missing, generates the app key, runs migrations, and builds frontend assets.)*
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+2. **Link storage for uploaded avatars and post media:**
+   ```bash
+   php artisan storage:link
+   ```
 
-### Premium Partners
+3. **Run the development environment:**
+   ```bash
+   composer run dev
+   ```
+   *(Starts the Laravel server, queue listener, Pail logs, and Vite dev server concurrently.)*
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+   If you are using real-time broadcasting locally, also start the Reverb server:
+   ```bash
+   php artisan reverb:start
+   ```
 
-## Contributing
+4. **Seed demo accounts (optional):**
+   ```bash
+   php artisan db:seed
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. **Run tests:**
+   ```bash
+   composer run test
+   ```
 
-## Code of Conduct
+## Demo Credentials
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+After running `php artisan db:seed`, the following seeded accounts are available:
 
-## Security Vulnerabilities
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@friendzone.com` | `admin12345` |
+| **User** | `rahul@instaclone.test` | `password` |
+| **User** | `priya@instaclone.test` | `password` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Screenshots
 
-## License
+### User View
+![User View](project-images/user-view)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Real-Time Chats
+![User Chats](project-images/user-chats.png)
+
+### Admin Dashboard
+![Admin Page](project-images/admin-page.png)
+
+### Admin – All Users
+![Admin All Users](project-images/admin-all-users.png)
