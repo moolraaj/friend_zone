@@ -1,7 +1,5 @@
 # Friend Zone
 
-![Friend Zone Preview](image.png)
-
 ## Overview
 
 **Friend Zone** is a full-stack social networking web application built with **Laravel 12**, **Inertia.js**, **React 18**, and **Tailwind CSS**. It provides a social feed, friend connections, real-time messaging and presence updates, saved posts, and an admin moderation panel.
@@ -67,7 +65,7 @@ After running `php artisan db:seed`, the following seeded accounts are available
 ## Screenshots
 
 ### User View
-![User View](project-images/user-view)
+![User View](project-images/user-view.png)
 
 ### Real-Time Chats
 ![User Chats](project-images/user-chats.png)
