@@ -22,13 +22,13 @@ export default function PasswordInput({
                 autoComplete={autoComplete}
                 placeholder={placeholder}
                 required={required}
-                className="block w-full rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white py-2 pl-[18px] pr-10 text-sm text-[#222222] placeholder-gray-400 focus:border-[rgb(128_128_128_/_23%)] focus:outline-none focus:ring-0"
+                className="block w-full rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white py-2 pl-[18px] pr-10 text-sm text-[#111827] placeholder-gray-400 focus:border-[rgb(128_128_128_/_23%)] focus:outline-none focus:ring-0"
             />
             <button
                 type="button"
                 onClick={() => setVisible((prev) => !prev)}
                 aria-label={visible ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 transition hover:text-[#0ea5e9] focus:outline-none"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 transition hover:text-[#6366F1] focus:outline-none"
             >
                 {visible ? (
                     <svg

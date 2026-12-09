@@ -25,6 +25,7 @@ class User extends Authenticatable
         'email',
         'phone',
         'avatar',
+        'is_banned',
         'password',
     ];
 
@@ -48,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'is_banned' => 'boolean',
             'password' => 'hashed',
         ];
     }

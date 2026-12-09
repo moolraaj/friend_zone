@@ -33,8 +33,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $request->user()->forceFill(['last_seen_at' => now()])->saveQuietly();
+
         $target = $request->user()->hasRole('admin')
-            ? route('admin.activities', absolute: false)
+            ? route('admin.panel', absolute: false)
             : route('home', absolute: false);
 
         return redirect()->intended($target);
@@ -45,6 +47,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $request->user()?->forceFill(['last_seen_at' => null])->saveQuietly();
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

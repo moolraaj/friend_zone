@@ -20,19 +20,19 @@ export default function ConfirmModal({
             <div className="w-full max-w-md rounded-[6px] border border-[rgb(128_128_128_/_23%)] bg-white p-6 shadow-xl">
                 <h3
                     className={`font-heading text-lg font-bold uppercase ${
-                        danger ? 'text-red-600' : 'text-[#0ea5e9]'
+                        danger ? 'text-red-600' : 'text-[#6366F1]'
                     }`}
                 >
                     {title}
                 </h3>
-                <p className="mt-2 text-[#222222]">{message}</p>
+                <p className="mt-2 text-[#111827]">{message}</p>
 
                 <div className="mt-6 flex justify-end gap-3">
                     <button
                         type="button"
                         onClick={onCancel}
                         disabled={processing}
-                        className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white px-5 py-2 font-semibold text-[#222222] transition hover:bg-gray-50 disabled:opacity-50"
+                        className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white px-5 py-2 font-semibold text-[#111827] transition hover:bg-[#fff] disabled:opacity-50"
                     >
                         {cancelText}
                     </button>
@@ -40,10 +40,10 @@ export default function ConfirmModal({
                         type="button"
                         onClick={onConfirm}
                         disabled={processing}
-                        className={`rounded-[4px] px-5 py-2 font-semibold text-white transition disabled:opacity-50 ${
+                        className={`rounded-[4px] px-5 py-2 font-semibold text-[#fff] transition disabled:opacity-50 ${
                             danger
                                 ? 'bg-red-600 hover:bg-red-700'
-                                : 'bg-[#0ea5e9] hover:bg-sky-600'
+                                : 'bg-[#6366F1] hover:bg-[#4F46E5]'
                         }`}
                     >
                         {processing ? 'Please wait...' : confirmText}

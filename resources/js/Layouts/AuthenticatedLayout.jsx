@@ -40,7 +40,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     <span>Friend Requests</span>
                                     {pendingRequestsCount > 0 && (
-                                        <span className="ms-1.5 rounded-full bg-[#0ea5e9] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                        <span className="ms-1.5 rounded-full bg-[#6366F1] px-1.5 py-0.5 text-[10px] font-bold text-[#fff]">
                                             {pendingRequestsCount}
                                         </span>
                                     )}

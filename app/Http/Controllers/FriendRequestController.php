@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\FriendRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -77,6 +78,10 @@ class FriendRequestController extends Controller
     {
         $sender = $request->user();
 
+        if ($sender->hasRole('admin')) {
+            abort(403, 'Admin accounts are view-only.');
+        }
+
         if ($sender->id === $user->id) {
             return back()->with('error', 'You cannot connect with yourself.');
         }
@@ -93,6 +98,7 @@ class FriendRequestController extends Controller
                 'receiver_id' => $user->id,
                 'status' => FriendRequest::STATUS_PENDING,
             ]);
+            ActivityLog::record($sender->id, 'friend', "Sent a friend request to {$user->name}");
         }
 
         return back()->with('success', "Friend request sent to {$user->name}.");
@@ -108,6 +114,9 @@ class FriendRequestController extends Controller
             'status' => FriendRequest::STATUS_ACCEPTED,
         ]);
 
+        $senderName = $friendRequest->sender()->value('name') ?? 'a member';
+        ActivityLog::record($request->user()->id, 'friend', "Accepted friend request from {$senderName}");
+
         return back()->with('success', 'Friend request accepted!');
     }
 
@@ -119,7 +128,10 @@ class FriendRequestController extends Controller
             abort(403);
         }
 
+        $otherId = $friendRequest->sender_id === $userId ? $friendRequest->receiver_id : $friendRequest->sender_id;
+        $otherName = User::where('id', $otherId)->value('name') ?? 'a member';
         $friendRequest->delete();
+        ActivityLog::record($userId, 'friend', "Rejected friend request with {$otherName}");
 
         return back()->with('success', 'Friend request removed.');
     }

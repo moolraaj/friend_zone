@@ -19,16 +19,16 @@ export default function Requests({
             header={
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-[#0ea5e9]">
+                        <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-[#6366F1]">
                             Friend Requests
                         </h2>
-                        <p className="text-xs text-[#222222]">
+                        <p className="text-xs text-[#111827]">
                             Manage incoming friend requests, sent requests, and your connections.
                         </p>
                     </div>
                     <Link
                         href={route('home')}
-                        className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white px-4 py-2 text-xs font-semibold text-[#222222] hover:bg-gray-50"
+                        className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#fff]"
                     >
                         ← Back to Feed
                     </Link>
@@ -42,13 +42,13 @@ export default function Requests({
                     {/* Incoming Pending Requests */}
                     <div className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white p-6">
                         <div className="flex items-center justify-between">
-                            <h3 className="font-heading text-base font-bold uppercase text-[#0ea5e9]">
+                            <h3 className="font-heading text-base font-bold uppercase text-[#6366F1]">
                                 Incoming Requests ({incomingRequests.length})
                             </h3>
                         </div>
 
                         {incomingRequests.length === 0 ? (
-                            <p className="mt-3 text-sm text-[#222222]">
+                            <p className="mt-3 text-sm text-[#111827]">
                                 No pending friend requests right now.
                             </p>
                         ) : (
@@ -59,11 +59,11 @@ export default function Requests({
                                         className="flex flex-wrap items-center justify-between gap-4 py-3.5"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(128_128_128_/_23%)] bg-sky-50 text-base font-bold text-[#0ea5e9]">
+                                            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(128_128_128_/_23%)] bg-[#6366F1]/25 text-base font-bold text-[#111827]">
                                                 {req.sender.name.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
-                                                <div className="text-sm font-bold text-[#222222]">
+                                                <div className="text-sm font-bold text-[#111827]">
                                                     {req.sender.name}
                                                 </div>
                                                 <div className="text-xs text-gray-500">
@@ -76,14 +76,14 @@ export default function Requests({
                                             <button
                                                 type="button"
                                                 onClick={() => handleAccept(req.id)}
-                                                className="rounded-[3px] bg-[#0ea5e9] px-4 py-1.5 text-xs font-semibold text-white hover:bg-sky-600"
+                                                className="rounded-[3px] bg-[#6366F1] px-4 py-1.5 text-xs font-semibold text-[#fff] hover:bg-[#4F46E5]"
                                             >
                                                 Accept
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleDecline(req.id)}
-                                                className="rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white px-4 py-1.5 text-xs font-semibold text-[#222222] hover:bg-gray-50"
+                                                className="rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white px-4 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#fff]"
                                             >
                                                 Decline
                                             </button>
@@ -97,11 +97,11 @@ export default function Requests({
                     <div className="grid gap-6 lg:grid-cols-2">
                         {/* Sent Requests */}
                         <div className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white p-6">
-                            <h3 className="font-heading text-base font-bold uppercase text-[#0ea5e9]">
+                            <h3 className="font-heading text-base font-bold uppercase text-[#6366F1]">
                                 Sent Requests ({sentRequests.length})
                             </h3>
                             {sentRequests.length === 0 ? (
-                                <p className="mt-3 text-sm text-[#222222]">
+                                <p className="mt-3 text-sm text-[#111827]">
                                     You haven&apos;t sent any pending requests.
                                 </p>
                             ) : (
@@ -112,7 +112,7 @@ export default function Requests({
                                             className="flex items-center justify-between gap-3 py-3"
                                         >
                                             <div>
-                                                <div className="text-sm font-bold text-[#222222]">
+                                                <div className="text-sm font-bold text-[#111827]">
                                                     {req.receiver.name}
                                                 </div>
                                                 <div className="text-xs text-gray-500">
@@ -134,11 +134,11 @@ export default function Requests({
 
                         {/* Connected Friends */}
                         <div className="rounded-[4px] border border-[rgb(128_128_128_/_23%)] bg-white p-6">
-                            <h3 className="font-heading text-base font-bold uppercase text-[#0ea5e9]">
+                            <h3 className="font-heading text-base font-bold uppercase text-[#6366F1]">
                                 Connected Friends ({friends.length})
                             </h3>
                             {friends.length === 0 ? (
-                                <p className="mt-3 text-sm text-[#222222]">
+                                <p className="mt-3 text-sm text-[#111827]">
                                     No connections yet. Click Connect on members from the feed!
                                 </p>
                             ) : (
@@ -149,7 +149,7 @@ export default function Requests({
                                             className="flex items-center justify-between gap-3 py-3"
                                         >
                                             <div>
-                                                <div className="text-sm font-bold text-[#222222]">
+                                                <div className="text-sm font-bold text-[#111827]">
                                                     {friend.name}
                                                 </div>
                                                 <div className="text-xs text-gray-500">

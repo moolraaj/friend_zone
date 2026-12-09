@@ -18,11 +18,11 @@ export default function RichTextEditor({ value = '', onChange, placeholder = 'Wr
     return (
         <div className="mt-1 overflow-hidden rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white">
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-1 border-b border-[rgb(128_128_128_/_23%)] bg-gray-50 px-2.5 py-1.5">
+            <div className="flex flex-wrap items-center gap-1 border-b border-[rgb(128_128_128_/_23%)] bg-[#fff] px-2.5 py-1.5">
                 <button
                     type="button"
                     onClick={() => exec('bold')}
-                    className="rounded-[3px] px-2.5 py-1 text-xs font-bold text-[#222222] hover:bg-gray-200"
+                    className="rounded-[3px] px-2.5 py-1 text-xs font-bold text-[#111827] hover:bg-gray-200"
                     title="Bold"
                 >
                     B
@@ -30,7 +30,7 @@ export default function RichTextEditor({ value = '', onChange, placeholder = 'Wr
                 <button
                     type="button"
                     onClick={() => exec('italic')}
-                    className="rounded-[3px] px-2.5 py-1 text-xs italic text-[#222222] hover:bg-gray-200"
+                    className="rounded-[3px] px-2.5 py-1 text-xs italic text-[#111827] hover:bg-gray-200"
                     title="Italic"
                 >
                     I
@@ -38,7 +38,7 @@ export default function RichTextEditor({ value = '', onChange, placeholder = 'Wr
                 <button
                     type="button"
                     onClick={() => exec('underline')}
-                    className="rounded-[3px] px-2.5 py-1 text-xs underline text-[#222222] hover:bg-gray-200"
+                    className="rounded-[3px] px-2.5 py-1 text-xs underline text-[#111827] hover:bg-gray-200"
                     title="Underline"
                 >
                     U
@@ -46,7 +46,7 @@ export default function RichTextEditor({ value = '', onChange, placeholder = 'Wr
                 <button
                     type="button"
                     onClick={() => exec('insertUnorderedList')}
-                    className="rounded-[3px] px-2.5 py-1 text-xs font-medium text-[#222222] hover:bg-gray-200"
+                    className="rounded-[3px] px-2.5 py-1 text-xs font-medium text-[#111827] hover:bg-gray-200"
                     title="Bullet List"
                 >
                     • List
@@ -68,7 +68,7 @@ export default function RichTextEditor({ value = '', onChange, placeholder = 'Wr
                 suppressContentEditableWarning
                 onInput={(e) => onChange(e.currentTarget.innerHTML)}
                 data-placeholder={placeholder}
-                className="min-h-[120px] px-[18px] py-2.5 text-base text-[#222222] focus:outline-none [&:empty:before]:text-gray-400 [&:empty:before]:content-[attr(data-placeholder)]"
+                className="min-h-[120px] px-[18px] py-2.5 text-base text-[#111827] focus:outline-none [&:empty:before]:text-gray-400 [&:empty:before]:content-[attr(data-placeholder)]"
             />
         </div>
     );

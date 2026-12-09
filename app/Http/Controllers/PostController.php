@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\FriendRequest;
 use App\Models\Message;
 use App\Models\Post;
@@ -21,6 +22,8 @@ class PostController extends Controller
         if ($authUser) {
             $authUser->forceFill(['last_seen_at' => now()])->saveQuietly();
         }
+
+        ActivityLog::pruneExpired();
 
         $posts = Post::query()
             ->with([
@@ -44,6 +47,7 @@ class PostController extends Controller
 
                 return [
                     'id' => $post->id,
+                    'post_type' => $post->post_type ?? 'post',
                     'heading' => $post->heading,
                     'caption' => $post->caption,
                     'image_url' => $post->image_path,
@@ -96,6 +100,8 @@ class PostController extends Controller
 
         $members = User::query()
             ->when($authUser, fn ($q) => $q->where('id', '!=', $authUser->id))
+            ->where('is_banned', false)
+            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'))
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'phone', 'avatar'])
             ->map(function (User $member) use ($authUser, $friendRelations) {
@@ -130,7 +136,7 @@ class PostController extends Controller
                     'request_id' => $requestId,
                 ];
             })
-            ->filter(fn (array $member) => $member['connection_status'] !== 'friends')
+            ->filter(fn (array $member) => ! in_array($member['connection_status'], ['friends', 'pending_received'], true))
             ->values();
 
         $unreadBySender = $authUser
@@ -213,19 +219,61 @@ class PostController extends Controller
                 ])
             : [];
 
+        $sectionMap = [
+            'home' => 'home',
+            'page.create' => 'create',
+            'page.profile' => 'profile',
+            'page.requests' => 'requests',
+            'page.friends' => 'friends',
+            'page.saved' => 'saved',
+            'page.chats' => 'chats',
+            'page.settings' => 'settings',
+        ];
+        $initialSection = $sectionMap[$request->route()?->getName() ?? 'home'] ?? 'home';
+
+        $myActivities = $authUser
+            ? ActivityLog::where('user_id', $authUser->id)
+                ->where('created_at', '>=', now()->subMonth())
+                ->latest()
+                ->get()
+                ->map(fn (ActivityLog $a) => [
+                    'id' => $a->id,
+                    'post_id' => $a->post_id,
+                    'type' => $a->type,
+                    'description' => $a->description,
+                    'time_ago' => $a->created_at->diffForHumans(),
+                    'exact_time' => $a->created_at->format('M d, Y h:i A'),
+                ])
+            : [];
+
+        $onlineUserIds = $authUser
+            ? User::where('id', '!=', $authUser->id)
+                ->where('last_seen_at', '>=', now()->subSeconds(60))
+                ->pluck('id')
+                ->values()
+            : collect();
+
         return Inertia::render('Welcome', [
+            'initialSection' => $initialSection,
             'posts' => $posts,
             'stories' => $stories,
             'members' => $members,
             'friends' => $friends,
             'pendingRequests' => $pendingRequests,
             'sentRequests' => $sentRequests,
+            'myActivities' => $myActivities,
+            'onlineUserIds' => $onlineUserIds,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->user()->hasRole('admin')) {
+            abort(403, 'Admin accounts are view-only and cannot create posts.');
+        }
+
         $validated = $request->validate([
+            'post_type' => ['nullable', 'in:post,story,article,photo,video'],
             'heading' => ['nullable', 'string', 'max:180'],
             'caption' => ['nullable', 'string', 'max:5000'],
             'media' => [
@@ -237,8 +285,17 @@ class PostController extends Controller
             'image' => ['nullable', 'image', 'max:5120'],
         ]);
 
+        $postType = $validated['post_type'] ?? 'post';
         $file = $request->file('media') ?? $request->file('image');
         $cleanCaption = trim(strip_tags((string) ($validated['caption'] ?? '')));
+
+        if ($postType === 'story') {
+            if (! $file || ! str_starts_with((string) $file->getMimeType(), 'video/')) {
+                return back()->withErrors([
+                    'media' => 'Stories/Reels only accept a video file (MP4, WEBM, MOV).',
+                ]);
+            }
+        }
 
         if (empty($validated['heading']) && $cleanCaption === '' && ! $file) {
             return back()->withErrors([
@@ -256,23 +313,36 @@ class PostController extends Controller
             $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
         }
 
-        $request->user()->posts()->create([
+        $createdPost = $request->user()->posts()->create([
+            'post_type' => $postType,
             'heading' => $validated['heading'] ?? null,
             'caption' => $validated['caption'] ?? null,
             'image_path' => $mediaPath,
             'media_type' => $mediaType,
         ]);
 
-        return back()->with('success', 'Post shared to feed!');
+        $label = $postType === 'story' ? 'story' : 'post';
+        $snippet = trim(strip_tags((string) ($createdPost->heading ?: $createdPost->caption)));
+        ActivityLog::record(
+            $request->user()->id,
+            $label,
+            $snippet !== ''
+                ? "Published a {$label}: \"" . str($snippet)->limit(70) . '"'
+                : "Published a {$label}",
+            $createdPost->id
+        );
+
+        return back()->with('success', $postType === 'story' ? 'Story shared!' : 'Post shared to feed!');
     }
 
     public function update(Request $request, Post $post): RedirectResponse
     {
-        if ($post->user_id !== $request->user()->id) {
+        if ($request->user()->hasRole('admin') || $post->user_id !== $request->user()->id) {
             abort(403);
         }
 
         $validated = $request->validate([
+            'post_type' => ['nullable', 'in:post,story,article,photo,video'],
             'heading' => ['nullable', 'string', 'max:180'],
             'caption' => ['nullable', 'string', 'max:5000'],
             'media' => [
@@ -284,9 +354,16 @@ class PostController extends Controller
             'remove_media' => ['nullable', 'boolean'],
         ]);
 
+        $postType = $validated['post_type'] ?? ($post->post_type ?? 'post');
         $file = $request->file('media');
         $mediaPath = $post->image_path;
         $mediaType = $post->media_type;
+
+        if ($postType === 'story' && $file && ! str_starts_with((string) $file->getMimeType(), 'video/')) {
+            return back()->withErrors([
+                'media' => 'Stories/Reels only accept a video file (MP4, WEBM, MOV).',
+            ]);
+        }
 
         if ($request->boolean('remove_media') && ! $file) {
             if ($mediaPath && str_starts_with($mediaPath, '/storage/')) {
@@ -314,6 +391,7 @@ class PostController extends Controller
         }
 
         $post->update([
+            'post_type' => $validated['post_type'] ?? ($post->post_type ?? 'post'),
             'heading' => $validated['heading'] ?? null,
             'caption' => $validated['caption'] ?? null,
             'image_path' => $mediaPath,
@@ -333,6 +411,8 @@ class PostController extends Controller
         } else {
             $post->dislikes()->where('user_id', $userId)->delete();
             $post->likes()->create(['user_id' => $userId]);
+            $ownerName = $post->user()->value('name') ?? 'someone';
+            ActivityLog::record($userId, 'like', "Liked {$ownerName}'s post", $post->id);
         }
 
         return back();
@@ -348,14 +428,20 @@ class PostController extends Controller
         } else {
             $post->likes()->where('user_id', $userId)->delete();
             $post->dislikes()->create(['user_id' => $userId]);
+            $ownerName = $post->user()->value('name') ?? 'someone';
+            ActivityLog::record($userId, 'dislike', "Disliked {$ownerName}'s post", $post->id);
         }
 
         return back();
     }
 
-    public function share(Post $post): RedirectResponse
+    public function share(Request $request, Post $post): RedirectResponse
     {
         $post->increment('shares_count');
+        if ($request->user()) {
+            $ownerName = $post->user()->value('name') ?? 'someone';
+            ActivityLog::record($request->user()->id, 'share', "Shared {$ownerName}'s post", $post->id);
+        }
 
         return back();
     }
@@ -369,6 +455,8 @@ class PostController extends Controller
             $existing->delete();
         } else {
             $post->saves()->create(['user_id' => $userId]);
+            $ownerName = $post->user()->value('name') ?? 'someone';
+            ActivityLog::record($userId, 'save', "Saved {$ownerName}'s post", $post->id);
         }
 
         return back();
@@ -384,6 +472,14 @@ class PostController extends Controller
             'user_id' => $request->user()->id,
             'body' => $validated['body'],
         ]);
+
+        $ownerName = $post->user()->value('name') ?? 'someone';
+        ActivityLog::record(
+            $request->user()->id,
+            'comment',
+            "Commented on {$ownerName}'s post: \"" . str($validated['body'])->limit(60) . '"',
+            $post->id
+        );
 
         return back();
     }

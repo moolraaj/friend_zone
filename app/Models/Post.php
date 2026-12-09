@@ -13,6 +13,7 @@ class Post extends Model
 
     protected $fillable = [
         'user_id',
+        'post_type',
         'heading',
         'caption',
         'image_path',

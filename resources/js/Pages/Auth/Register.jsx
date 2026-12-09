@@ -1,13 +1,17 @@
 import GuestFooter from '@/Components/GuestFooter';
 import GuestHeader from '@/Components/GuestHeader';
 import InputError from '@/Components/InputError';
+import MediaUploadBox from '@/Components/MediaUploadBox';
 import PasswordInput from '@/Components/PasswordInput';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 
 const inputClass =
-    'mt-1 block w-full rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white px-[18px] py-2 text-sm text-[#222222] placeholder-gray-400 focus:border-[rgb(128_128_128_/_23%)] focus:outline-none focus:ring-0';
+    'mt-1 block w-full rounded-[3px] border border-[rgb(128_128_128_/_23%)] bg-white px-[18px] py-2 text-sm text-[#111827] placeholder-gray-400 focus:border-[rgb(128_128_128_/_23%)] focus:outline-none focus:ring-0';
 
 export default function Register() {
+    const [avatarPreview, setAvatarPreview] = useState(null);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -22,7 +26,7 @@ export default function Register() {
 
         post(route('register'), {
             forceFormData: true,
-            onFinish: () => reset('password', 'password_confirmation'),
+            onSuccess: () => reset('password', 'password_confirmation'),
         });
     };
 
@@ -36,10 +40,10 @@ export default function Register() {
                 <div className="w-full max-w-[1500px] px-[18px]">
                     <div className="mx-auto max-w-[600px] rounded-[6px] border border-[rgb(128_128_128_/_23%)] bg-white p-7 shadow-sm sm:p-9">
                         <div className="mb-5">
-                            <h1 className="font-heading text-xl font-bold uppercase tracking-wide text-[#0ea5e9]">
+                            <h1 className="font-heading text-xl font-bold uppercase tracking-wide text-[#6366F1]">
                                 Create Account
                             </h1>
-                            <p className="mt-1 text-xs text-[#222222]">
+                            <p className="mt-1 text-xs text-[#111827]">
                                 Join Friend Zone to share posts and connect with friends.
                             </p>
                         </div>
@@ -48,7 +52,7 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="name"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
                                 Your name
                             </label>
@@ -69,7 +73,7 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="email"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
                                 Your email
                             </label>
@@ -89,7 +93,7 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="phone"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
                                 Your Phone number
                             </label>
@@ -97,10 +101,18 @@ export default function Register() {
                                 id="phone"
                                 type="tel"
                                 name="phone"
+                                inputMode="numeric"
+                                maxLength={10}
+                                pattern="\d{10}"
                                 value={data.phone}
                                 className={inputClass}
                                 autoComplete="tel"
-                                onChange={(e) => setData('phone', e.target.value)}
+                                onChange={(e) =>
+                                    setData(
+                                        'phone',
+                                        e.target.value.replace(/\D/g, '').slice(0, 10)
+                                    )
+                                }
                                 required
                             />
                             <InputError message={errors.phone} className="mt-1" />
@@ -109,17 +121,25 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="avatar"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
-                                Profile Photo (Optional)
+                                Profile Photo
                             </label>
-                            <input
+                            <MediaUploadBox
                                 id="avatar"
-                                type="file"
-                                name="avatar"
-                                accept="image/*"
-                                className={inputClass}
-                                onChange={(e) => setData('avatar', e.target.files[0])}
+                                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                                previewUrl={avatarPreview}
+                                previewType="image"
+                                label="Click or drag to upload profile photo"
+                                sublabel="PNG, JPG, JPEG, WEBP"
+                                onFileSelect={(file) => {
+                                    setData('avatar', file);
+                                    setAvatarPreview(URL.createObjectURL(file));
+                                }}
+                                onClear={() => {
+                                    setData('avatar', null);
+                                    setAvatarPreview(null);
+                                }}
                             />
                             <InputError message={errors.avatar} className="mt-1" />
                         </div>
@@ -127,7 +147,7 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="password"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
                                 Password
                             </label>
@@ -145,7 +165,7 @@ export default function Register() {
                         <div>
                             <label
                                 htmlFor="password_confirmation"
-                                className="block text-sm font-medium text-[#222222]"
+                                className="block text-sm font-medium text-[#111827]"
                             >
                                 Confirm Password
                             </label>
@@ -169,16 +189,16 @@ export default function Register() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full rounded-[4px] bg-[#0ea5e9] px-7 py-2.5 text-base font-semibold uppercase tracking-wide text-white transition hover:bg-sky-600 disabled:opacity-50"
+                                className="w-full rounded-[4px] bg-[#6366F1] px-7 py-2.5 text-base font-semibold uppercase tracking-wide text-[#fff] transition hover:bg-[#4F46E5] disabled:opacity-50"
                             >
                                 {processing ? 'Creating...' : 'Create Account'}
                             </button>
 
-                            <p className="text-center text-sm text-[#222222]">
+                            <p className="text-center text-sm text-[#111827]">
                                 Already have an account?{' '}
                                 <Link
                                     href={route('login')}
-                                    className="font-semibold text-[#0ea5e9] hover:underline"
+                                    className="font-semibold text-[#111827] hover:underline"
                                 >
                                     Sign in
                                 </Link>

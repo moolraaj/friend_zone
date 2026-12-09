@@ -106,7 +106,7 @@ class MessageController extends Controller
             ->pluck('total', 'sender_id');
 
         $onlineUserIds = User::where('id', '!=', $authId)
-            ->where('last_seen_at', '>=', now()->subSeconds(30))
+            ->where('last_seen_at', '>=', now()->subSeconds(35))
             ->pluck('id')
             ->values();
 
@@ -129,6 +129,87 @@ class MessageController extends Controller
             'by_sender' => $counts,
             'online_user_ids' => $onlineUserIds,
             'last_messages_by_friend' => $lastMessagesByFriend,
+        ]);
+    }
+
+    public function destroyMessage(Request $request, Message $message): JsonResponse
+    {
+        $authId = $request->user()->id;
+
+        if ($message->sender_id !== $authId && $message->receiver_id !== $authId) {
+            abort(403, 'You are not allowed to delete this message.');
+        }
+
+        $message->delete();
+
+        return response()->json([
+            'status' => 'deleted',
+            'id' => $message->id,
+        ]);
+    }
+
+    public function destroyConversation(Request $request, User $friend): JsonResponse
+    {
+        $authId = $request->user()->id;
+        $this->ensureFriends($authId, $friend->id);
+
+        Message::where(function ($q) use ($authId, $friend) {
+            $q->where('sender_id', $authId)->where('receiver_id', $friend->id);
+        })->orWhere(function ($q) use ($authId, $friend) {
+            $q->where('sender_id', $friend->id)->where('receiver_id', $authId);
+        })->delete();
+
+        return response()->json([
+            'status' => 'deleted',
+            'friend_id' => $friend->id,
+        ]);
+    }
+
+    public function destroyAll(Request $request): JsonResponse
+    {
+        $authId = $request->user()->id;
+
+        Message::where('sender_id', $authId)
+            ->orWhere('receiver_id', $authId)
+            ->delete();
+
+        return response()->json([
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function destroySelected(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'friend_ids' => ['required', 'array', 'min:1'],
+            'friend_ids.*' => ['integer'],
+        ]);
+
+        $authId = $request->user()->id;
+        $friendIds = array_map('intval', $validated['friend_ids']);
+
+        Message::where(function ($q) use ($authId, $friendIds) {
+            $q->where('sender_id', $authId)->whereIn('receiver_id', $friendIds);
+        })->orWhere(function ($q) use ($authId, $friendIds) {
+            $q->whereIn('sender_id', $friendIds)->where('receiver_id', $authId);
+        })->delete();
+
+        return response()->json([
+            'status' => 'deleted',
+            'friend_ids' => $friendIds,
+        ]);
+    }
+
+    public function updatePresence(Request $request): JsonResponse
+    {
+        $online = $request->boolean('online', true);
+
+        $request->user()->forceFill([
+            'last_seen_at' => $online ? now() : null,
+        ])->saveQuietly();
+
+        return response()->json([
+            'online' => $online,
         ]);
     }
 }

@@ -1,7 +1,7 @@
 export default function ApplicationLogo({ className = '' }) {
     return (
         <span className={`inline-flex items-center gap-2 ${className}`}>
-            <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-gradient-to-tr from-[#0ea5e9] to-indigo-500 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#6366F1] p-[2px] text-[#fff]">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-4.5 w-4.5"
@@ -17,7 +17,7 @@ export default function ApplicationLogo({ className = '' }) {
                     />
                 </svg>
             </span>
-            <span className="font-heading text-xl font-extrabold tracking-tight text-[#0ea5e9]">
+            <span className="font-heading text-xl font-extrabold tracking-tight text-[#6366F1]">
                 Friend Zone
             </span>
         </span>

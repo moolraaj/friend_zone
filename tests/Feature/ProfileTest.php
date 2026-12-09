@@ -63,20 +63,30 @@ class ProfileTest extends TestCase
 
     public function test_profile_update_with_stay_home_redirects_to_home(): void
     {
+        \Illuminate\Support\Facades\Storage::fake('public');
         $user = User::factory()->create();
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent(
+            'avatar.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
+        );
 
         $response = $this
             ->actingAs($user)
-            ->patch('/profile', [
+            ->post('/profile', [
+                '_method' => 'patch',
                 'name' => 'Updated Name',
                 'email' => $user->email,
                 'phone' => '9876543210',
-                'stay_home' => true,
+                'avatar' => $file,
+                'stay_home' => 1,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('home'));
+
+        $this->assertNotNull($user->fresh()->avatar);
+        $this->assertStringStartsWith('/storage/avatars/', $user->fresh()->avatar);
     }
 
     public function test_user_can_delete_their_account(): void

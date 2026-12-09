@@ -6,6 +6,8 @@ use App\Models\Post;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PostFeedTest extends TestCase
@@ -115,6 +117,45 @@ class PostFeedTest extends TestCase
             ->delete("/posts/{$post->id}")
             ->assertRedirect();
         $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_user_can_create_story_and_article_posts(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $user->assignRole('user');
+
+        $videoFile = UploadedFile::fake()->create('reel.mp4', 100, 'video/mp4');
+
+        $this->actingAs($user)
+            ->post('/posts', [
+                'post_type' => 'story',
+                'heading' => 'Weekend Story',
+                'caption' => '<p>Having fun!</p>',
+                'media' => $videoFile,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->post('/posts', [
+                'post_type' => 'post',
+                'heading' => 'Regular Post',
+                'caption' => '<p>Deep dive into Laravel.</p>',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('posts', [
+            'user_id' => $user->id,
+            'post_type' => 'story',
+            'heading' => 'Weekend Story',
+            'media_type' => 'video',
+        ]);
+
+        $this->assertDatabaseHas('posts', [
+            'user_id' => $user->id,
+            'post_type' => 'post',
+            'heading' => 'Regular Post',
+        ]);
     }
 
     public function test_only_admin_can_view_all_activities_and_moderate_posts(): void

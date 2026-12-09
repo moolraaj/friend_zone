@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -36,8 +37,8 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'phone' => ['required', 'string', 'min:7', 'max:20'],
-            'avatar' => ['nullable', 'image', 'max:10240'],
+            'phone' => ['required', 'digits:10'],
+            'avatar' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -61,6 +62,7 @@ class RegisteredUserController extends Controller
             $userRole->givePermissionTo($permission);
         }
         $user->assignRole($userRole);
+        ActivityLog::record($user->id, 'register', "Joined Friend Zone ({$user->email})");
 
         event(new Registered($user));
 

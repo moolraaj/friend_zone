@@ -1,9 +1,11 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import MediaUploadBox from '@/Components/MediaUploadBox';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 export default function UpdateProfileInformation({
     mustVerifyEmail,
@@ -11,23 +13,30 @@ export default function UpdateProfileInformation({
     className = '',
 }) {
     const user = usePage().props.auth.user;
+    const [avatarPreview, setAvatarPreview] = useState(user?.avatar ?? null);
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } =
+    const { data, setData, post, errors, processing, recentlySuccessful } =
         useForm({
-            name: user.name,
-            email: user.email,
+            _method: 'patch',
+            name: user.name ?? '',
+            email: user.email ?? '',
+            phone: user.phone ?? '',
+            avatar: null,
         });
 
     const submit = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'));
+        post(route('profile.update'), {
+            forceFormData: true,
+            preserveScroll: true,
+        });
     };
 
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-lg font-medium text-[#6366F1]">
                     Profile Information
                 </h2>
 
@@ -37,6 +46,29 @@ export default function UpdateProfileInformation({
             </header>
 
             <form onSubmit={submit} className="mt-6 space-y-6">
+                <div>
+                    <InputLabel htmlFor="profile_avatar_page" value="Profile Photo" />
+
+                    <MediaUploadBox
+                        id="profile_avatar_page"
+                        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                        previewUrl={avatarPreview}
+                        previewType="image"
+                        label="Click or drag to upload profile photo"
+                        sublabel="PNG, JPG, JPEG, WEBP"
+                        onFileSelect={(file) => {
+                            setData('avatar', file);
+                            setAvatarPreview(URL.createObjectURL(file));
+                        }}
+                        onClear={() => {
+                            setData('avatar', null);
+                            setAvatarPreview(null);
+                        }}
+                    />
+
+                    <InputError className="mt-2" message={errors.avatar} />
+                </div>
+
                 <div>
                     <InputLabel htmlFor="name" value="Name" />
 
@@ -67,6 +99,25 @@ export default function UpdateProfileInformation({
                     />
 
                     <InputError className="mt-2" message={errors.email} />
+                </div>
+
+                <div>
+                    <InputLabel htmlFor="phone" value="Phone Number" />
+
+                    <TextInput
+                        id="phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        className="mt-1 block w-full"
+                        value={data.phone}
+                        onChange={(e) =>
+                            setData('phone', e.target.value.replace(/\D/g, '').slice(0, 10))
+                        }
+                        autoComplete="tel"
+                    />
+
+                    <InputError className="mt-2" message={errors.phone} />
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
