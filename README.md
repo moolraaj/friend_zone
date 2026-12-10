@@ -1,66 +1,75 @@
 # Friend Zone
 
+A full-stack social networking web application built with **Laravel 12**, **Inertia.js**, **React 18**, and **Tailwind CSS**, featuring a social feed, friend connections, real-time messaging, and an admin moderation panel.
+
 ## Overview
 
-**Friend Zone** is a full-stack social networking web application built with **Laravel 12**, **Inertia.js**, **React 18**, and **Tailwind CSS**. It provides a social feed, friend connections, real-time messaging and presence updates, saved posts, and an admin moderation panel.
+**Friend Zone** is a modern social media platform designed with a single-page application (SPA) experience powered by Inertia.js and React on top of a Laravel 12 backend. Users can publish rich-text and media posts, interact through likes, dislikes, comments, shares, and saved posts, connect with friends, and chat in real time with live online presence. Administrators have access to a dedicated moderation panel for managing users, reviewing content, and tracking platform activity.
 
-## Features
+## Key Features
 
-- **Authentication & Profiles:** Registration, login, email verification, password reset, and profile/password management (Laravel Breeze & Sanctum).
-- **Social Feed & Posts:** Create, edit, and delete posts with rich text captions and media uploads; like, dislike, comment, share, and save posts.
-- **Friends & Connections:** Send, accept, and decline friend requests and manage your friends list.
-- **Real-Time Chat & Presence:** Direct messaging between friends with unread counts, message/conversation deletion, and live online presence powered by **Laravel Reverb**, **Laravel Echo**, and **Pusher JS**.
-- **Admin Panel:** Role-based access control (`spatie/laravel-permission`) with activity logs, user management (including ban/unban), and content/settings views.
+- **Authentication & Profile Management:** Registration, login, email verification, password reset, and profile/avatar updates using Laravel Breeze and Laravel Sanctum.
+- **Social Feed & Posts:** Create, edit, and delete posts with a rich-text editor and media uploads; react with likes/dislikes, comment, share, and bookmark saved posts.
+- **Friend System:** Send, accept, and decline friend requests and manage your friends list.
+- **Real-Time Chat & Presence:** Direct messaging between friends with unread message counts, selective/full message and conversation deletion, and live online/last-seen status powered by **Laravel Reverb**, **Laravel Echo**, and **Pusher JS**.
+- **Admin Moderation Panel:** Role-based access control (`spatie/laravel-permission`) providing an admin dashboard (`/admin`) to view users, posts, stories, activity logs, and toggle user bans.
 
 ## Tech Stack
 
-- **Backend:** PHP 8.2+, Laravel 12, Inertia Laravel, Laravel Reverb, Laravel Sanctum, Spatie Laravel Permission
-- **Frontend:** React 18, Inertia.js, Tailwind CSS, Headless UI, Vite, Laravel Echo
-- **Database:** SQLite (default in `.env.example`) or any Laravel-supported database
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | PHP 8.2+, Laravel 12, Inertia Laravel, Laravel Sanctum, Spatie Laravel Permission |
+| **Frontend** | React 18, Inertia.js, Tailwind CSS, Headless UI, Vite |
+| **Real-Time** | Laravel Reverb, Laravel Echo, Pusher JS |
+| **Database** | SQLite (default in `.env.example`) / MySQL / PostgreSQL |
 
-## Getting Started
+## Installation & Setup
 
-1. **Install dependencies and initialize the app:**
+### Prerequisites
+- PHP >= 8.2
+- Composer
+- Node.js & npm
+
+### Steps
+
+1. **Setup the project (installs dependencies, creates `.env`, generates key, runs migrations, and builds assets):**
    ```bash
    composer run setup
    ```
-   *(This installs Composer & npm packages, creates `.env` if missing, generates the app key, runs migrations, and builds frontend assets.)*
 
-2. **Link storage for uploaded avatars and post media:**
+2. **Link storage (for uploaded avatars and post media):**
    ```bash
    php artisan storage:link
    ```
 
-3. **Run the development environment:**
+3. **Run fresh migrations and seed the admin account:**
    ```bash
-   composer run dev
-   ```
-   *(Starts the Laravel server, queue listener, Pail logs, and Vite dev server concurrently.)*
-
-   If you are using real-time broadcasting locally, also start the Reverb server:
-   ```bash
-   php artisan reverb:start
+   php artisan migrate:fresh --seed
    ```
 
-4. **Seed demo accounts (optional):**
+4. **Start the application:**
+
+   **Terminal 1:**
    ```bash
-   php artisan db:seed
+   php artisan serve
    ```
 
-5. **Run tests:**
+   **Terminal 2:**
+   ```bash
+   npm run dev
+   ```
+
+5. **Run tests (optional):**
    ```bash
    composer run test
    ```
 
-## Demo Credentials
+## Admin Credentials
 
-After running `php artisan db:seed`, the following seeded accounts are available:
+After running `php artisan db:seed` (or `php artisan db:seed --class=AdminSeeder`), you can sign in to the Admin Panel (`/admin`) with:
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@friendzone.com` | `admin12345` |
-| **User** | `rahul@instaclone.test` | `password` |
-| **User** | `priya@instaclone.test` | `password` |
+- **Email:** `admin@friendzone.com`
+- **Password:** `admin12345`
 
 ## Screenshots
 
